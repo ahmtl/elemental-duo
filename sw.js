@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='elemental-duo-v07-nextgen-1';
+const CACHE='elemental-duo-v08-legendary-1';
 const ROOT=new URL('./',self.location.href).href;
 const PAGE=new URL('index.html',ROOT).href;
 const ASSETS=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(x=>new URL(x,ROOT).href);
