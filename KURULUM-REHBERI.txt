@@ -1,0 +1,48 @@
+ELEMENTAL DUO V0.9 GLOBAL MULTIPLAYER — TABLET KURULUMU
+====================================================
+Powered by ahm3tcyln
+
+ÖNEMLİ: Bu paket bir beta yazılım paketidir. Supabase projesi ve iki gerçek hesapla doğrulanmadan herkese açık bir hizmet olarak duyurmayın. Önce V0.8 kayıt dosyanızı Ayarlar üzerinden dışa aktarın. Site dosyaları mevcut V0.8 kayıt anahtarlarını kullanır. V0.9 özel odaları V0.8 ile protokol uyumlu değildir; iki cihaz da V0.9 olmalıdır.
+
+1. ÜCRETSİZ SUPABASE PROJESİ
+• Chrome'da https://supabase.com/dashboard adresine girin. Tablet yatay ve masaüstü sitesi modunda olsun.
+• Sign in / Sign up, ardından New project. Free planı seçin. Proje adı elemental-duo-global olsun. Bölge olarak Türkiye'ye yakın mevcut Avrupa bölgesini seçebilirsiniz. Veritabanı şifresini güçlü seçin ve gizli saklayın; oyuna veya GitHub'a yazmayın.
+• Supabase projesinin hazır görünmesi gerekir. SQL Editor > New query açın.
+• Bu paketin kurulum/01-veritabani.sql dosyasının TÜM metnini kopyalayın, SQL Editor'a yapıştırın, Run'a basın. Alternatif: 01-veritabani.txt aynı metindir. Yalnızca yeni proje üzerinde bir defa çalıştırın. Hata çıkarsa tekrar tekrar çalıştırmayın; hata metnini gönderin. SQL işlem bloğudur (BEGIN/COMMIT).
+• Table Editor bölümünde ed_profiles, ed_saves, ed_rooms, ed_friends, ed_scores, ed_levels, ed_votes ve ed_reports tablolarını kontrol edin. Tabloların RLS'sini kapatmayın.
+
+2. GİRİŞ VE HESAP TESTİ
+• Authentication > URL Configuration: Site URL = https://ahmtl.github.io/elemental-duo/ ; Redirect URLs kısmına aynı adresi ekleyin. Eğer /index.html üzerinden de açacaksanız onu da ayrı izinli URL olarak ekleyin.
+• Authentication > Sign In / Providers > Email sağlayıcısı etkin kalsın. Confirm email açık kalsın. Mümkünse minimum şifre uzunluğunu 10+ ayarlayın.
+• Supabase'in varsayılan e-posta sistemi sadece proje ekibinin adreslerine ve sınırlı miktarda e-posta gönderir. Bu yüzden ilk iki gerçek cihaz testinde Authentication > Users > Add user / Create user ile kendi kontrolünüzde olan iki farklı test e-posta adresi oluşturun. Test hesaplarına benzersiz güçlü parolalar verin; e-posta sahibi sizseniz Auto Confirm User seçeneğini yalnızca bu test hesapları için kullanın. Başkasının e-postasını izinsiz doğrulamayın. Oyundaki Giriş yap düğmesiyle test edin. Herkese açık kayıt ve parola sıfırlama için custom SMTP veya ayrı OAuth yapılandırması gerekir. E-posta onayını herkes için kapatmayın.
+• Production SMTP resmi rehberi: https://supabase.com/docs/guides/auth/auth-smtp
+• İhtiyaç duyana kadar yeni kullanıcı kayıtlarını kapatabilirsiniz (Authentication ayarlarından Allow new users to sign up). Canlıya geçmeden CAPTCHA, kötüye kullanım sınırları, e-posta teslimatı, gizlilik ve moderasyonu ayrıca planlayın.
+
+3. SADECE PUBLIC ANAHTAR
+• Supabase proje ekranında Connect veya Settings > API Keys bölümünden Project URL ve Publishable key değerlerini kopyalayın. Eski projelerde anon public JWT de desteklenir.
+• SAKIN database password, service_role, sb_secret_, access token veya yönetici anahtarını paylaşmayın/yüklemeyin. Bunlar RLS'yi aşabilir.
+• GitHub'daki global-config.js dosyasını düzenleme aşamasında sadece tırnak içindeki iki örnek değeri değiştirmeniz yeterli. Public anahtarın tarayıcıda görünmesi normaldir; güvenlik RLS politikalarına bağlıdır.
+
+4. GITHUB'A YÜKLEME
+• ZIP paketini Huawei Dosyalar ile ayıkla. site/ klasörünün içindeki 8 dosyayı seçin: index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, global.js, global.css, global-config.js.
+• https://github.com/ahmtl/elemental-duo/upload/main adresine girin. Bu 8 dosyayı proje köküne yükleyin (site klasörünü değil, içindeki dosyaları). Kurulum SQL ve test dosyalarını yüklemeyin. Commit changes = V0.9 Global Multiplayer. Aynı dosya isimleri eski dosyaları değiştirir.
+• GitHub repo Code ekranında global-config.js dosyasına girin ve kalem (Edit) simgesine basın. https://PROJE-ADRESIN.supabase.co yerine Project URL; sb_publishable_BURAYA_YAPISTIR yerine Publishable key yapıştırın. Tırnakları ve virgülü silmeyin. Commit changes = Connect Global Backend. Alternatif: paketteki Kurulum-yardimcisi.html ile doğru global-config.js oluşturup yükleyin.
+• https://github.com/ahmtl/elemental-duo/actions adresinden son Pages deployment kontrolünün yeşil olmasına bakın. Pages ayarını değiştirmeyin. Oyunu https://ahmtl.github.io/elemental-duo/?v=09 üzerinden açın.
+• Eski sürüm görünürse Chrome'da sayfayı yenileyin / gizli sekmede test edin. Kurulu PWA varsa tamamen kapatıp açın. Site verilerini silmek yerel ilerlemeyi silebilir; ilk çözüm olarak kullanmayın.
+
+5. İKİ CİHAZ İLE GLOBAL MERKEZ
+• Global Merkez > Hesap: iki cihazda iki ayrı test hesabıyla giriş yapın. Profil adı ve simgesini değiştirin. E-postanız diğer oyuncuların profillerinde gösterilmez. Arkadaş kodu kullanıcı UUID'sidir.
+• Bulut kayıtları: manuel Buluta yedekle ve Buluttan geri yükle. Geri yükleme mevcut yerel ilerlemenin üzerine yazabilir; önce Yerel dosya indir. Kayıtların yerel cihaz hesabından ayrı tutulmadığını unutmayın. Aynı cihazda hesap değiştirirken kayıtları karıştırmayın. Görsel/ses/dil cihaz ayarları geri yüklemede değiştirilmez.
+• Odalar: tablet A'da Herkese açık oda oluştur; cihaz B'de Odalar > Yenile > Katıl veya Otomatik eşleştir. İki cihaz da aynı sürümde olsun. Hazır ol ve Başlat eski lobi ekranındadır. Eşleşme boşsa açık oda oluşturmayı teklif eder. Açık odalar 90 saniye canlılık kontrolüne tabidir, rezervasyon 60 saniye sürer. Arka planda askıya alınan tabletin odası listeden düşebilir. Özel oda kodu eski sistem gibi çalışır. PeerJS/WebRTC nedeniyle bazı ağlarda bağlantı olmayabilir.
+• Arkadaşlar: diğer hesabın kimliğini Hesap ekranından kopyala. İstek gönder, diğer cihazda Kabul et. Arkadaşın açık odasına katılabilirsin. Son iki dakikadaki etkinlik online işaretidir, kesin çevrimiçi durumu değildir. Özel davet bağlantısı mevcut PeerJS ekranındadır.
+• Sıralama: Puanımı yayınla. 8 rütbe, aylık UTC sezon seçimi ve en iyi 50 kayıt. Puanlar tarayıcı tarafından bildirilir ve doğrulanmamıştır; sezon o ay yayınlanan toplam ilerleme anlık görüntüsüdür (aylık kazanım veya hileye dayanıklı lig DEĞİL). Ödül/gerçek para/rekabetçi turnuva için kullanmayın.
+• Topluluk: Editörü aç, test et, Global Merkez > Topluluk'ta isim verip Tasarımı yayınla. Diğer hesap Oyna ve Puanla ile deneyebilir. Yüklenen tasarım yerel editör verisinin üzerine yazabilir; onay sorulur. Bir hesap en fazla 10 yayın yapabilir. Bildir ile moderatör için kayıt oluşur; otomatik moderasyon yoktur. Admin, ed_reports tablosunu kontrol edip ihlal eden ed_levels satırını yönetebilir. Başka oyuncuların bölümleri bitirilebilirlik bakımından doğrulanmamıştır.
+
+6. TESTLER
+• kurulum/02-guvenlik-testi.sql dosyasını SQL Editor'da yalnızca en az iki profil oluştuktan sonra çalıştırın. Bu SQL bir transaction içinde erişim kurallarını kontrol eder ve ROLLBACK ile yazdıklarını geri alır. Hata çıkarsa global sistemi yayına açmayın. Sonuç/notice ekranını gönderin. Bu test gerçek Supabase Auth ve WebRTC bağlantısının yerine geçmez.
+• Yerel test raporu TEST-RAPORU.txt içindedir. Global kodu, hesap akışları, oyun geometrisi ve taklit servis yanıtları doğrulandı. Canlı veritabanı kurulumu, SQL yürütme, SMTP, gerçek iki cihazlı V0.9 ve PWA kurulum testleri yapılmadı.
+
+7. SÜRDÜRÜLEBİLİRLİK
+• Free planın veritabanı ve ağ kotası vardır, düşük etkinlikte proje duraklatılabilir. Ayrıntı: https://supabase.com/pricing ve https://supabase.com/kb/faqs/platform/free-project-pausing .
+• Yeni grafik değişiklikleri menü ve Global Merkez arayüzüne odaklıdır. Oyun motoru ve 100 bölüm geometrisi V0.8 temelinde korunmuştur.
+• Beta kapsamı: RLS politikaları yazılmış ancak canlı doğrulanmamıştır. WebRTC eşleşmesi hesaplara kriptografik olarak bağlı değildir; oda rezervasyonu dizin çakışmalarını azaltır, PeerJS kodunu bilen birisi doğrudan bağlanmayı deneyebilir. Gerçek rekabetçi sıralama, sunucu otoriter oyun, TURN altyapısı, spam/rapor moderasyonu, rate limiting ve veri koruma politikaları bir sonraki aşamadır. CDN'den Supabase ve PeerJS yüklenir; servisler kesilebilir. Yerel oyun ayrı çalışır.

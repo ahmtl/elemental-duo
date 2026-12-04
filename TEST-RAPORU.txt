@@ -1,0 +1,30 @@
+V0.9 — TEST RAPORU
+==================
+Kaynak: V0.8 Legendary Edition'ın mevcut HTML/PWA dosyaları.
+Tarayıcı: Chromium headless, about:blank üzerinde HTML ve scriptler gömülerek; localStorage shim. Gerçek HTTP/file navigasyonu test ortamı tarafından engellendi.
+
+GERÇEK KOD / TARAYICI KONTROLLERİ
+PASS: Ana menü V0.9 başlığı; global servis kurulmadığında yerel oyunun açılması.
+PASS: 100/100 platform, havuz, kristal, düğme, kapı, çıkış, tuzak ve hareketli platform geometrisi V0.8 ile birebir aynı.
+PASS: 60 kostüm (30+30), 100 başarım, 8 mod menüsü.
+PASS: V0.8 yerel kayıt anahtarları değişmedi.
+PASS: JavaScript sözdizimi, manifest JSON, PWA varlık listesi, ZIP bütünlüğü.
+
+TAKLİT SERVİS (SUPABASE VE PEERJS MOCK) KONTROLLERİ
+PASS: Giriş ve profil yükleme.
+PASS: Bulut kayıt gönderimi ve geri yükleme.
+PASS: Arkadaş isteği gönderme, kaldırma, kabul.
+PASS: Puan yayınlama ve rütbe görüntüleme.
+PASS: Topluluk tasarımı yayınlama, puanlama ve editör modunda açma.
+PASS: Otomatik eşleştirme ile taklit PeerJS misafir bağlantısı.
+PASS: Açık oda oluşturma ve dizine gönderme.
+PASS: Son çalıştırmada tarayıcı JavaScript sayfa hatası 0.
+
+HENÜZ DOĞRULANMADI
+- SQL'in gerçek PostgreSQL/Supabase üzerinde yürütülmesi ve iki hesabın RLS izolasyonu; ayrı 02-guvenlik-testi.sql hazırlandı.
+- Canlı Supabase Auth, e-posta doğrulama, parola sıfırlama ve CDN yüklemesi.
+- Canlı iki cihazlı eşleşme/yeniden bağlanma, TURN/NAT ağ uyumluluğu.
+- Huawei MatePad 11.5 FPS, gerçek PWA kurulum ve çevrimdışı güncelleme.
+- 100 bölümün normal oynanışla bitirilebilirliği, tüm V0.8 özelliklerinin uçtan uca tekrar testi.
+- Hile korumalı lider tablosu yok: oyuncu bildirimli beta puanları.
+- Oda dizini rezervasyonları gerçek P2P kimliğini doğrulamaz. Üretim güvenlik denetimi ve moderasyon yapılmadı.

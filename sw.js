@@ -1,8 +1,8 @@
 'use strict';
-const CACHE='elemental-duo-v08-legendary-1';
+const CACHE='elemental-duo-v09-global-1';
 const ROOT=new URL('./',self.location.href).href;
 const PAGE=new URL('index.html',ROOT).href;
-const ASSETS=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(x=>new URL(x,ROOT).href);
+const ASSETS=['index.html','manifest.webmanifest','icon-192.png','icon-512.png','global.css','global.js','global-config.js'].map(x=>new URL(x,ROOT).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('elemental-duo-v')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
