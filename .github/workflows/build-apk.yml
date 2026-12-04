@@ -16,9 +16,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Prepare Android SDK
+        uses: android-actions/setup-android@v3
       - name: Android SDK
         shell: bash
         run: |
+          command -v sdkmanager
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build APK
         shell: bash
