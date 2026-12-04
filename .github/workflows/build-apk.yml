@@ -1,0 +1,160 @@
+name: Elemental Duo Android APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Android SDK
+        shell: bash
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="$RUNNER_TEMP/elemental-android"
+          mkdir -p "$PROJECT"
+          cd "$PROJECT"
+          mkdir -p "$(dirname app/build.gradle)"
+          cat > 'app/build.gradle' <<'ED_FILE'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.ahm3tcyln.elementalduo'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.ahm3tcyln.elementalduo'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 95
+                  versionName '0.9.5-mobile'
+              }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          ED_FILE
+          mkdir -p "$(dirname app/src/main/AndroidManifest.xml)"
+          cat > 'app/src/main/AndroidManifest.xml' <<'ED_FILE'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:label="Elemental Duo" android:icon="@drawable/game_icon" android:theme="@style/GameTheme" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:allowBackup="false" android:supportsRtl="true">
+                  <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|keyboard|screenLayout|uiMode" >
+                      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          ED_FILE
+          mkdir -p "$(dirname app/src/main/java/com/ahm3tcyln/elementalduo/MainActivity.java)"
+          cat > 'app/src/main/java/com/ahm3tcyln/elementalduo/MainActivity.java' <<'ED_FILE'
+          package com.ahm3tcyln.elementalduo;
+
+          import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowInsets;
+          import android.view.WindowInsetsController;
+          import android.view.WindowManager;
+          import android.webkit.*;
+          import android.widget.Toast;
+
+          public class MainActivity extends Activity {
+              private static final String URL = "https://ahmtl.github.io/elemental-duo/?v=095-mobile";
+              private static final int PICK_FILE = 501;
+              private WebView game;
+              private ValueCallback<Uri[]> pendingFile;
+              private boolean trusted(Uri uri) {
+                  if (uri == null || !"https".equalsIgnoreCase(uri.getScheme()) || !"ahmtl.github.io".equalsIgnoreCase(uri.getHost()) || uri.getUserInfo() != null || (uri.getPort() != -1 && uri.getPort() != 443)) return false;
+                  String path = uri.getPath();
+                  return "/elemental-duo/".equals(path) || "/elemental-duo/index.html".equals(path);
+              }
+              private void immersive() {
+                  if (Build.VERSION.SDK_INT >= 30) {
+                      WindowInsetsController c = getWindow().getInsetsController();
+                      if (c != null) { c.hide(WindowInsets.Type.systemBars()); c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); }
+                  } else {
+                      getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+                  }
+              }
+              @Override public void onCreate(Bundle saved) {
+                  super.onCreate(saved);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  if (Build.VERSION.SDK_INT >= 28) { WindowManager.LayoutParams a=getWindow().getAttributes(); a.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER; getWindow().setAttributes(a); }
+                  game = new WebView(this); game.setBackgroundColor(0xff080e1b); setContentView(game);
+                  WebView.setWebContentsDebuggingEnabled(false);
+                  WebSettings s=game.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(true); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setSafeBrowsingEnabled(true); s.setMediaPlaybackRequiresUserGesture(true); s.setSupportZoom(false); s.setBuiltInZoomControls(false); s.setDisplayZoomControls(false); s.setJavaScriptCanOpenWindowsAutomatically(false); s.setSupportMultipleWindows(false);
+                  s.setUserAgentString(s.getUserAgentString()+" ElementalDuoNative/0.9.5");
+                  game.setOverScrollMode(View.OVER_SCROLL_NEVER); game.setVerticalScrollBarEnabled(false); game.setHorizontalScrollBarEnabled(false);
+                  game.setWebViewClient(new WebViewClient(){
+                      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                          if (!req.isForMainFrame()) return false;
+                          if (trusted(req.getUrl())) return false;
+                          Uri u=req.getUrl(); if(req.hasGesture() && "https".equalsIgnoreCase(u.getScheme())) {try {startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}}
+                          return true;
+                      }
+                      @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
+                          if(req.isForMainFrame()) Toast.makeText(MainActivity.this,"Bağlantı kurulamadı. İnterneti kontrol edip uygulamayı yeniden aç.",Toast.LENGTH_LONG).show();
+                      }
+                  });
+                  game.setWebChromeClient(new WebChromeClient(){
+                      @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                          if(pendingFile!=null) pendingFile.onReceiveValue(null); pendingFile=callback;
+                          try {Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK_FILE);return true;}
+                          catch(Exception e){pendingFile.onReceiveValue(null);pendingFile=null;return true;}
+                      }
+                  });
+                  game.setDownloadListener((url,ua,disposition,mime,length)->Toast.makeText(this,"Yerel dosya dışa aktarma için web sürümünü veya bulut yedeğini kullan.",Toast.LENGTH_LONG).show());
+                  immersive(); game.loadUrl(URL);
+              }
+              @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)immersive();}
+              @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==PICK_FILE&&pendingFile!=null){pendingFile.onReceiveValue(result==RESULT_OK&&data!=null&&data.getData()!=null?new Uri[]{data.getData()}:null);pendingFile=null;}immersive();}
+              @Override public void onBackPressed(){new AlertDialog.Builder(this).setTitle("Elemental Duo").setMessage("Oyundan çıkmak istiyor musun?").setPositiveButton("Çık",(d,w)->finish()).setNegativeButton("Devam",(d,w)->immersive()).show();}
+              @Override protected void onDestroy(){if(pendingFile!=null){pendingFile.onReceiveValue(null);pendingFile=null;}if(game!=null){game.stopLoading();game.destroy();game=null;}super.onDestroy();}
+          }
+          ED_FILE
+          mkdir -p "$(dirname app/src/main/res/values/styles.xml)"
+          cat > 'app/src/main/res/values/styles.xml' <<'ED_FILE'
+          <resources>
+           <style name="GameTheme" parent="android:style/Theme.Material.NoActionBar">
+            <item name="android:windowFullscreen">true</item>
+            <item name="android:windowActionModeOverlay">true</item>
+            <item name="android:windowBackground">#080e1b</item>
+            <item name="android:colorAccent">#65d9ef</item>
+            <item name="android:windowSoftInputMode">adjustResize</item>
+           </style>
+          </resources>
+          ED_FILE
+          mkdir -p "$(dirname build.gradle)"
+          cat > 'build.gradle' <<'ED_FILE'
+          plugins { id 'com.android.application' version '8.9.2' apply false }
+          ED_FILE
+          mkdir -p "$(dirname settings.gradle)"
+          cat > 'settings.gradle' <<'ED_FILE'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = 'ElementalDuo'
+          include ':app'
+          ED_FILE
+          mkdir -p app/src/main/res/drawable-nodpi
+          cp "$GITHUB_WORKSPACE/icon-192.png" app/src/main/res/drawable-nodpi/game_icon.png
+          gradle --no-daemon :app:assembleDebug
+          mkdir -p "$RUNNER_TEMP/elemental-output"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/elemental-output/Elemental-Duo-0.9.5.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Elemental-Duo-Android-APK
+          path: ${{ runner.temp }}/elemental-output/Elemental-Duo-0.9.5.apk
+          if-no-files-found: error
