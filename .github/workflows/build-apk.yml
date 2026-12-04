@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -16,13 +16,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Prepare Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Android SDK
+      - name: Verify preinstalled Android SDK
         shell: bash
         run: |
-          command -v sdkmanager
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Android SDK: $SDK"
+          test -d "$SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          if [[ ! -f "$SDK/platforms/android-35/android.jar" || ! -x "$SDK/build-tools/35.0.0/aapt2" ]]; then
+            echo "Required SDK components missing; installing only those components."
+            MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+            if [[ ! -x "$MANAGER" ]]; then
+              MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -n 1)"
+            fi
+            test -x "$MANAGER"
+            # Disable pipefail only here: yes can receive SIGPIPE after sdkmanager finishes.
+            (set +o pipefail; yes | "$MANAGER" --sdk_root="$SDK" --licenses)
+            "$MANAGER" --sdk_root="$SDK" 'platforms;android-35' 'build-tools;35.0.0'
+          else
+            echo "Android API 35 and Build Tools 35.0.0 already installed; skipping sdkmanager."
+          fi
+          test -f "$SDK/platforms/android-35/android.jar"
+          test -x "$SDK/build-tools/35.0.0/aapt2"
+          echo "Android SDK ready."
       - name: Build APK
         shell: bash
         run: |
@@ -30,12 +48,14 @@ jobs:
           PROJECT="$RUNNER_TEMP/elemental-android"
           mkdir -p "$PROJECT"
           cd "$PROJECT"
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           mkdir -p "$(dirname app/build.gradle)"
           cat > 'app/build.gradle' <<'ED_FILE'
           plugins { id 'com.android.application' }
           android {
               namespace 'com.ahm3tcyln.elementalduo'
               compileSdk 35
+              buildToolsVersion '35.0.0'
               defaultConfig {
                   applicationId 'com.ahm3tcyln.elementalduo'
                   minSdk 26
